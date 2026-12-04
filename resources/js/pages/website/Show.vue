@@ -3,10 +3,12 @@ import { Form, Head, Link, router, usePage } from '@inertiajs/vue3';
 import {
     Check,
     CircleAlert,
+    Eye,
     ExternalLink,
     Globe,
     House,
     Inbox,
+    Palette,
     PanelsTopLeft,
     PencilRuler,
     Undo2,
@@ -333,23 +335,36 @@ const undoLook = () => {
                     <Heading
                         variant="small"
                         title="Look"
-                        description="Colors, fonts and button shapes. Switching keeps your pages and words. For a look with its own pages, use Themes in the editor."
+                        description="Colors, fonts and button shapes. Switching keeps your pages and words."
                     />
-                    <Button
-                        v-if="website.canUndoLook"
-                        variant="outline"
-                        size="sm"
-                        :disabled="pendingLook !== null"
-                        @click="undoLook"
-                    >
-                        <Spinner v-if="pendingLook === 'undo'" />
-                        <Undo2 v-else />
-                        {{
-                            website.undoLookLabel
-                                ? `Undo switch to ${website.undoLookLabel}`
-                                : 'Undo last change'
-                        }}
-                    </Button>
+                    <div class="flex flex-wrap gap-2">
+                        <Button
+                            v-if="website.canUndoLook"
+                            variant="outline"
+                            size="sm"
+                            :disabled="pendingLook !== null"
+                            @click="undoLook"
+                        >
+                            <Spinner v-if="pendingLook === 'undo'" />
+                            <Undo2 v-else />
+                            {{
+                                website.undoLookLabel
+                                    ? `Undo switch to ${website.undoLookLabel}`
+                                    : 'Undo last change'
+                            }}
+                        </Button>
+                        <Button
+                            v-if="website.themesUrl"
+                            variant="ghost"
+                            size="sm"
+                            as-child
+                        >
+                            <a :href="website.themesUrl">
+                                <Palette />
+                                Browse themes in the editor
+                            </a>
+                        </Button>
+                    </div>
                 </div>
 
                 <ul class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -379,19 +394,50 @@ const undoLook = () => {
                             {{ option.description }}
                         </p>
                         <WebsiteLookMeta :look="option" />
-                        <Button
-                            v-if="website.look !== option.value"
-                            variant="outline"
-                            size="sm"
-                            class="mt-auto"
-                            :disabled="pendingLook !== null"
-                            @click="applyLook(option.value)"
-                        >
-                            <Spinner v-if="pendingLook === option.value" />
-                            Use this look
-                        </Button>
+                        <div class="mt-auto flex flex-col gap-1">
+                            <Button
+                                v-if="website.look !== option.value"
+                                variant="outline"
+                                size="sm"
+                                :disabled="pendingLook !== null"
+                                @click="applyLook(option.value)"
+                            >
+                                <Spinner v-if="pendingLook === option.value" />
+                                Use this look
+                            </Button>
+                            <Button
+                                v-if="website.lookPreviewUrls[option.value]"
+                                variant="ghost"
+                                size="sm"
+                                class="text-muted-foreground"
+                                as-child
+                            >
+                                <a
+                                    :href="
+                                        website.lookPreviewUrls[option.value] ??
+                                        undefined
+                                    "
+                                    :aria-label="`Preview with its pages: ${option.label}`"
+                                >
+                                    <Eye />
+                                    Preview with its pages
+                                </a>
+                            </Button>
+                        </div>
                     </li>
                 </ul>
+
+                <p class="text-sm text-muted-foreground">
+                    <strong class="font-medium text-foreground"
+                        >Use this look</strong
+                    >
+                    restyles the pages you have and keeps every word.
+                    <strong class="font-medium text-foreground"
+                        >Preview with its pages</strong
+                    >
+                    opens the editor on the full theme, sample pages included,
+                    and changes nothing until you apply it there.
+                </p>
 
                 <p
                     v-if="website.look === null"
